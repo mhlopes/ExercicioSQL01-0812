@@ -56,3 +56,22 @@ AS BEGIN
 	)
 END
 GO
+
+CREATE OR ALTER PROC SP_InserirFoneAluno
+	@pRA_Aluno nvarchar(10),
+	@pFone NVARCHAR(11),
+	@tipo varchar(20)
+AS
+BEGIN
+	INSERT INTO Fone_Aluno (
+		RA_Aluno,
+		telefone,
+		tipo
+	)
+	VALUES(
+		@pRA_Aluno,
+		@pFone,
+		@tipo
+	)
+END;
+GO
