@@ -7,6 +7,7 @@ string opcao;
 do
 {
     Console.WriteLine("1 - Inserir aluno");
+    Console.WriteLine("2 - Buscar alunos");
     Console.WriteLine("0 - Sair\n");
     Console.Write("Opção: ");
     opcao = Console.ReadLine() ?? "";
@@ -14,6 +15,14 @@ do
     if (opcao == "1")
     {
         CadastrarAluno(repositorio);
+        Console.ReadKey();
+        Console.Clear();
+    }
+    if (opcao == "2")
+    {
+        repositorio.BuscarAlunos();
+        Console.ReadKey();
+        Console.Clear();
     }
     else if (opcao != "0")
     {
@@ -35,8 +44,6 @@ static void CadastrarAluno(AlunoRepository repositorio)
         ? "Aluno cadastrado com sucesso."
         : "Não foi possível cadastrar o aluno.");
 
-    Console.ReadKey();
-    Console.Clear();
 }
 
 static string LerCampo(string mensagem)
