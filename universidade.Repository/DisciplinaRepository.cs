@@ -1,12 +1,14 @@
 using Microsoft.Data.SqlClient;
 using System.Data;
+using universidade.Models;
 using Universidade.Data;
 using Universidade.Models;
 
-namespace Universidade.Repository;
+namespace universidade.Repository;
 
 public class DisciplinaRepository
 {
+    Utils Utils = new Utils();
     public SqlConnection Connection { get; }
 
     public DisciplinaRepository()
@@ -18,11 +20,11 @@ public class DisciplinaRepository
     {
         Disciplina disciplina = new Disciplina();
 
-        disciplina.sigla = LerCampo("Sigla: ");
-        disciplina.nome = LerCampo("Nome: ");
+        disciplina.sigla = Utils.LerCampo("Sigla: ");
+        disciplina.nome = Utils.LerCampo("Nome: ");
         Console.Write("Ementa (opcional): ");
         disciplina.ementa = (Console.ReadLine() ?? "").Trim();
-        disciplina.carga_horaria = int.Parse(LerCampo("Carga horária: "));
+        disciplina.carga_horaria = int.Parse(Utils.LerCampo("Carga horária: "));
 
         Console.WriteLine(repositorio.InserirDisciplina(disciplina)
             ? "Disciplina cadastrada com sucesso."
@@ -81,7 +83,6 @@ public class DisciplinaRepository
 
             if (disciplinas.Count > 0)
             {
-                Console.WriteLine("\nDisciplinas encontradas:");
                 ExibirDisciplinas(disciplinas);
 
             }
@@ -149,11 +150,11 @@ public class DisciplinaRepository
     {
         Disciplina disciplina = new Disciplina();
 
-        disciplina.sigla = LerCampo("Sigla (Disciplina a editar): ");
-        disciplina.nome = LerCampo("Nome: ");
+        disciplina.sigla = Utils.LerCampo("Sigla (Disciplina a editar): ");
+        disciplina.nome = Utils.LerCampo("Nome: ");
         Console.Write("Ementa (opcional): ");
         disciplina.ementa = (Console.ReadLine() ?? "").Trim();
-        disciplina.carga_horaria = int.Parse(LerCampo("Carga horária: "));
+        disciplina.carga_horaria = int.Parse(Utils.LerCampo("Carga horária: "));
 
         Console.WriteLine(repositorio.AtualizarDisciplina(disciplina)
             ? "Disciplina atualizada com sucesso."
@@ -196,7 +197,7 @@ public class DisciplinaRepository
             string query = "delete from disciplina where sigla = @sigla";
             using (SqlCommand command = new SqlCommand(query, Connection))
             {
-                string sigla = LerCampo("Sigla (Disciplina a excluir): ");
+                string sigla = Utils.LerCampo("Sigla (Disciplina a excluir): ");
                 command.Parameters.Add(new SqlParameter("@sigla", SqlDbType.Char, 3)).Value = sigla;
                 Console.WriteLine(command.ExecuteNonQuery() > 0
                     ? "Disciplina excluída com sucesso."
@@ -213,45 +214,17 @@ public class DisciplinaRepository
         }
     }
 
-    public string LerCampo(string mensagem)
-    {
-        string valor;
-
-        do
-        {
-            Console.Write(mensagem);
-            valor = (Console.ReadLine() ?? "").Trim();
-
-            if (valor == "")
-            {
-                Console.WriteLine("Campo obrigatório.");
-            }
-        }
-        while (valor == "");
-
-        return valor;
-    }
-
     public void ExibirDisciplinas(List<Disciplina> disciplinas)
     {
-        string cabecalho = Coluna("SIGLA", 10) + Coluna("NOME", 32) + Coluna("EMENTA", 48) + Coluna("CARGA", 10);
+        string cabecalho = Utils.Coluna("SIGLA", 8) + Utils.Coluna("NOME", 30) + Utils.Coluna("EMENTA", 30) + Utils.Coluna("CARGA", 6);
         Console.WriteLine(cabecalho);
         Console.WriteLine(new string('-', cabecalho.Length));
 
         foreach (Disciplina disciplina in disciplinas)
         {
             string ementa = string.IsNullOrWhiteSpace(disciplina.ementa) ? "-" : disciplina.ementa;
-            Console.WriteLine(Coluna(disciplina.sigla, 10) + Coluna(disciplina.nome, 32) +
-                              Coluna(ementa, 48) + Coluna(disciplina.carga_horaria.ToString(), 10));
+            Console.WriteLine(Utils.Coluna(disciplina.sigla, 8) + Utils.Coluna(disciplina.nome, 30) +
+                              Utils.Coluna(ementa, 30) + Utils.Coluna(disciplina.carga_horaria.ToString(), 6));
         }
-    }
-
-    public string Coluna(string texto, int largura)
-    {
-        if (texto.Length > largura - 1)
-        {
-            texto = texto.Substring(0, largura - 4) + "...";
-        }
-        return texto.PadRight(largura);
     }
 }

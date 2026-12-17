@@ -1,13 +1,17 @@
-using Universidade.Repository;
+using universidade.Models;
+using universidade.Repository;
 
+Utils utils = new Utils();
 AlunoRepository repositorioAluno = new AlunoRepository();
 DisciplinaRepository repositorioDisciplina = new DisciplinaRepository();
+MatriculaRepository repositorioMatricula = new MatriculaRepository();
 string modulo;
 
 do
 {
     Console.WriteLine("1 - Módulo de aluno");
     Console.WriteLine("2 - Módulo de disciplina");
+    Console.WriteLine("3 - Módulo de matrícula");
     Console.WriteLine("0 - Sair\n");
     Console.Write("Opção: ");
     modulo = Console.ReadLine() ?? "";
@@ -41,7 +45,7 @@ do
             }
             else if (opcao == "3")
             {
-                long ra = long.Parse(repositorioAluno.LerCampo("RA do aluno a pesquisar: "));
+                string ra = utils.LerCampo("RA do aluno a pesquisar: ");
                 repositorioAluno.PesquisarAluno(ra);
                 Console.ReadKey();
                 Console.Clear();
@@ -96,7 +100,7 @@ do
             }
             else if (opcao == "3")
             {
-                string sigla = repositorioDisciplina.LerCampo("Sigla da disciplina a pesquisar: ");
+                string sigla = utils.LerCampo("Sigla da disciplina a pesquisar: ");
                 repositorioDisciplina.PesquisarDisciplina(sigla);
                 Console.ReadKey();
                 Console.Clear();
@@ -110,6 +114,60 @@ do
             else if (opcao == "5")
             {
                 repositorioDisciplina.ExcluirDisciplina();
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao != "0")
+            {
+                Console.WriteLine("\nOpção inválida.");
+                Console.ReadKey();
+                Console.Clear();
+            }
+        }
+        while (opcao != "0");
+        Console.Clear();
+    }
+    else if (modulo == "3")
+    {
+        string opcao;
+        do
+        {
+            Console.WriteLine("1 - Inserir matrícula");
+            Console.WriteLine("2 - Exibir todas as matrículas");
+            Console.WriteLine("3 - Pesquisar matrícula (código)");
+            Console.WriteLine("4 - Atualizar matrícula");
+            Console.WriteLine("5 - Excluir matrícula");
+            Console.WriteLine("0 - Voltar ao menu anterior\n");
+            Console.Write("Opção: ");
+            opcao = Console.ReadLine() ?? "";
+            if (opcao == "1")
+            {
+                repositorioMatricula.CadastrarMatricula(repositorioMatricula);
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "2")
+            {
+                repositorioMatricula.BuscarTodasMatriculas();
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "3")
+            {
+                string codigo = utils.LerCampo("Código da matrícula a pesquisar: ");
+                repositorioMatricula.PesquisarMatricula(codigo);
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "4")
+            {
+                repositorioMatricula.EditarMatricula(repositorioMatricula);
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "5")
+            {
+                repositorioMatricula.ExcluirMatricula();
                 Console.ReadKey();
                 Console.Clear();
             }
