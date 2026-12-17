@@ -43,9 +43,9 @@ public class AlunoRepository
                     command.CommandType = CommandType.StoredProcedure;
                     command.CommandText = "sp_inserir_aluno";
 
-                    command.Parameters.Add(new SqlParameter("@ra", SqlDbType.VarChar)).Value = aluno.RA;
-                    command.Parameters.Add(new SqlParameter("@nome", SqlDbType.VarChar)).Value = aluno.Nome;
-                    command.Parameters.Add(new SqlParameter("@cpf", SqlDbType.VarChar)).Value = aluno.CPF;
+                    command.Parameters.Add(new SqlParameter("@ra", SqlDbType.VarChar, 10)).Value = aluno.RA;
+                    command.Parameters.Add(new SqlParameter("@nome", SqlDbType.VarChar, 50)).Value = aluno.Nome;
+                    command.Parameters.Add(new SqlParameter("@cpf", SqlDbType.VarChar, 11)).Value = aluno.CPF;
 
                     command.ExecuteNonQuery();
 
@@ -54,9 +54,9 @@ public class AlunoRepository
                     foreach (Telefone telefone in aluno.Telefones)
                     {
                         command.Parameters.Clear();
-                        command.Parameters.Add(new SqlParameter("@pRA_Aluno", SqlDbType.VarChar)).Value = aluno.RA;
-                        command.Parameters.Add(new SqlParameter("@pFone", SqlDbType.VarChar)).Value = telefone.Numero;
-                        command.Parameters.Add(new SqlParameter("@tipo", SqlDbType.VarChar)).Value = telefone.Tipo;
+                        command.Parameters.Add(new SqlParameter("@pRA_Aluno", SqlDbType.VarChar, 10)).Value = aluno.RA;
+                        command.Parameters.Add(new SqlParameter("@pFone", SqlDbType.VarChar, 11)).Value = telefone.Numero;
+                        command.Parameters.Add(new SqlParameter("@tipo", SqlDbType.VarChar, 20)).Value = telefone.Tipo;
 
                         command.ExecuteNonQuery();
                     }
@@ -94,33 +94,34 @@ public class AlunoRepository
                 {
                     while (reader.Read())
                     {
-                        Aluno aluno = new Aluno
+                        long raAluno = long.Parse(reader.GetString(0));
+                        Aluno? aluno = alunos.FirstOrDefault(a => a.RA == raAluno);
+                        if (aluno == null)
                         {
-                            RA = long.Parse(reader.GetString(0)),
-                            Nome = reader.GetString(1),
-                            CPF = reader.GetString(2),
-                            Telefones = new List<Telefone>
+                            aluno = new Aluno
                             {
-                                new Telefone()
-                                {
-                                    Numero = reader.IsDBNull(3) ?  0 : long.Parse(reader.GetString(3)),
-                                    Tipo = reader.IsDBNull(4) ? "N/A" : reader.GetString(4)
-                                }
-
-                            }
-                        };
-                        alunos.Add(aluno);
+                                RA = raAluno,
+                                Nome = reader.GetString(1),
+                                CPF = reader.GetString(2),
+                                Telefones = new List<Telefone>()
+                            };
+                            alunos.Add(aluno);
+                        }
+                        if (!reader.IsDBNull(3))
+                        {
+                            aluno.Telefones.Add(new Telefone
+                            {
+                                Numero = long.Parse(reader.GetString(3)),
+                                Tipo = reader.GetString(4)
+                            });
+                        }
                     }
                 }
             }
             if (alunos.Count > 0)
             {
                 Console.WriteLine("\nAlunos encontrados:");
-                foreach (Aluno aluno in alunos)
-                {
-                    Console.WriteLine($"RA: {aluno.RA}, Nome: {aluno.Nome}, CPF: {aluno.CPF}, " +
-                                        $"Telefone: {string.Join(", ", aluno.Telefones.Select(t => $"{t.Numero} ({t.Tipo})"))}");
-                }
+                ExibirAlunos(alunos);
             }
             else
             {
@@ -149,27 +150,36 @@ public class AlunoRepository
             string query = "select aluno.ra, aluno.nome, aluno.cpf, fone.telefone, fone.tipo from Aluno aluno left join fone_aluno fone on aluno.ra = fone.ra_aluno where aluno.ra = @ra";
             using (SqlCommand command = new SqlCommand(query, Connection))
             {
-                command.Parameters.Add(new SqlParameter("@ra", SqlDbType.VarChar)).Value = ra.ToString();
+                command.Parameters.Add(new SqlParameter("@ra", SqlDbType.VarChar, 10)).Value = ra.ToString();
                 using (SqlDataReader reader = command.ExecuteReader())
                 {
-                    if (reader.Read())
+                    List<Aluno> alunos = new List<Aluno>();
+                    while (reader.Read())
                     {
-                        Aluno aluno = new Aluno
+                        Aluno? aluno = alunos.FirstOrDefault(a => a.RA == long.Parse(reader.GetString(0)));
+                        if (aluno == null)
                         {
-                            RA = long.Parse(reader.GetString(0)),
-                            Nome = reader.GetString(1),
-                            CPF = reader.GetString(2),
-                            Telefones = new List<Telefone>
+                            aluno = new Aluno
                             {
-                                new Telefone()
-                                {
-                                    Numero = reader.IsDBNull(3) ?  0 : long.Parse(reader.GetString(3)),
-                                    Tipo = reader.IsDBNull(4) ? "N/A" : reader.GetString(4)
-                                }
-                            }
-                        };
-                        Console.WriteLine($"\nRA: {aluno.RA}, Nome: {aluno.Nome}, CPF: {aluno.CPF}, " +
-                                          $"Telefone: {string.Join(", ", aluno.Telefones.Select(t => $"{t.Numero} ({t.Tipo})"))}");
+                                RA = long.Parse(reader.GetString(0)),
+                                Nome = reader.GetString(1),
+                                CPF = reader.GetString(2),
+                                Telefones = new List<Telefone>()
+                            };
+                            alunos.Add(aluno);
+                        }
+                        if (!reader.IsDBNull(3))
+                        {
+                            aluno.Telefones.Add(new Telefone
+                            {
+                                Numero = long.Parse(reader.GetString(3)),
+                                Tipo = reader.GetString(4)
+                            });
+                        }
+                    }
+                    if (alunos.Count > 0)
+                    {
+                        ExibirAlunos(alunos);
                         return true;
                     }
                     else
@@ -227,12 +237,12 @@ public class AlunoRepository
                 command.Connection = Connection;
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandText = "sp_atualizar_aluno";
-                command.Parameters.Add(new SqlParameter("@ra", SqlDbType.VarChar)).Value = aluno.RA;
-                command.Parameters.Add(new SqlParameter("@nome", SqlDbType.VarChar)).Value = aluno.Nome;
-                command.Parameters.Add(new SqlParameter("@cpf", SqlDbType.VarChar)).Value = aluno.CPF;
-                command.Parameters.Add(new SqlParameter("@telefone_antigo", SqlDbType.VarChar)).Value = telefoneAntigo;
-                command.Parameters.Add(new SqlParameter("@telefone_novo", SqlDbType.VarChar)).Value = aluno.Telefones[0].Numero;
-                command.Parameters.Add(new SqlParameter("@tipo", SqlDbType.VarChar)).Value = aluno.Telefones[0].Tipo;
+                command.Parameters.Add(new SqlParameter("@ra", SqlDbType.VarChar, 10)).Value = aluno.RA;
+                command.Parameters.Add(new SqlParameter("@nome", SqlDbType.VarChar, 50)).Value = aluno.Nome;
+                command.Parameters.Add(new SqlParameter("@cpf", SqlDbType.VarChar, 11)).Value = aluno.CPF;
+                command.Parameters.Add(new SqlParameter("@telefone_antigo", SqlDbType.VarChar, 11)).Value = telefoneAntigo;
+                command.Parameters.Add(new SqlParameter("@telefone_novo", SqlDbType.VarChar, 11)).Value = aluno.Telefones[0].Numero;
+                command.Parameters.Add(new SqlParameter("@tipo", SqlDbType.VarChar, 20)).Value = aluno.Telefones[0].Tipo;
 
                 int rowsAffected = command.ExecuteNonQuery();
                 return rowsAffected > 0;
@@ -265,7 +275,7 @@ public class AlunoRepository
 
                 long ra = long.Parse(LerCampo("RA (Aluno a excluir): "));
 
-                command.Parameters.Add(new SqlParameter("@ra", SqlDbType.NVarChar)).Value = ra.ToString();
+                command.Parameters.Add(new SqlParameter("@ra", SqlDbType.NVarChar, 10)).Value = ra.ToString();
 
                 command.ExecuteNonQuery();
 
@@ -324,5 +334,31 @@ public class AlunoRepository
         while (numero != "");
 
         return telefones;
+    }
+
+    public void ExibirAlunos(List<Aluno> alunos)
+    {
+        string cabecalho = Coluna("RA", 12) + Coluna("NOME", 24) + Coluna("CPF", 14) + Coluna("TELEFONES", 42);
+        Console.WriteLine(cabecalho);
+        Console.WriteLine(new string('-', cabecalho.Length));
+
+        foreach (Aluno aluno in alunos)
+        {
+            string telefones = aluno.Telefones.Count == 0
+                ? "-"
+                : string.Join(", ", aluno.Telefones.Select(t => $"{t.Numero} ({t.Tipo})"));
+
+            Console.WriteLine(Coluna(aluno.RA.ToString(), 12) + Coluna(aluno.Nome, 24) +
+                              Coluna(aluno.CPF, 14) + Coluna(telefones, 42));
+        }
+    }
+
+    public string Coluna(string texto, int largura)
+    {
+        if (texto.Length > largura - 1)
+        {
+            texto = texto.Substring(0, largura - 4) + "...";
+        }
+        return texto.PadRight(largura);
     }
 }

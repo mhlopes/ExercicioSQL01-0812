@@ -1,56 +1,133 @@
-﻿using Universidade.Models;
 using Universidade.Repository;
 
-AlunoRepository repositorio = new AlunoRepository();
-string opcao;
+AlunoRepository repositorioAluno = new AlunoRepository();
+DisciplinaRepository repositorioDisciplina = new DisciplinaRepository();
+string modulo;
 
 do
 {
-    Console.WriteLine("1 - Inserir aluno");
-    Console.WriteLine("2 - Exibir todos os alunos");
-    Console.WriteLine("3 - Pesquisar aluno (RA)");
-    Console.WriteLine("4 - Atualizar aluno");
-    Console.WriteLine("5 - Excluir aluno");
+    Console.WriteLine("1 - Módulo de aluno");
+    Console.WriteLine("2 - Módulo de disciplina");
     Console.WriteLine("0 - Sair\n");
     Console.Write("Opção: ");
-    opcao = Console.ReadLine() ?? "";
+    modulo = Console.ReadLine() ?? "";
+    Console.Clear();
 
-    if (opcao == "1")
+    if (modulo == "1")
     {
-        repositorio.CadastrarAluno(repositorio);
-        Console.ReadKey();
+        string opcao;
+        do
+        {
+            Console.WriteLine("1 - Inserir aluno");
+            Console.WriteLine("2 - Exibir todos os alunos");
+            Console.WriteLine("3 - Pesquisar aluno (RA)");
+            Console.WriteLine("4 - Atualizar aluno");
+            Console.WriteLine("5 - Excluir aluno");
+            Console.WriteLine("0 - Voltar ao menu anterior\n");
+            Console.Write("Opção: ");
+            opcao = Console.ReadLine() ?? "";
+
+            if (opcao == "1")
+            {
+                repositorioAluno.CadastrarAluno(repositorioAluno);
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "2")
+            {
+                repositorioAluno.BuscarTodosAlunos();
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "3")
+            {
+                long ra = long.Parse(repositorioAluno.LerCampo("RA do aluno a pesquisar: "));
+                repositorioAluno.PesquisarAluno(ra);
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "4")
+            {
+                repositorioAluno.EditarAluno(repositorioAluno);
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "5")
+            {
+                repositorioAluno.ExcluirAluno();
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao != "0")
+            {
+                Console.WriteLine("\nOpção inválida.");
+                Console.ReadKey();
+                Console.Clear();
+            }
+        }
+        while (opcao != "0");
         Console.Clear();
     }
-    if (opcao == "2")
+    else if (modulo == "2")
     {
-        repositorio.BuscarTodosAlunos();
-        Console.ReadKey();
+        string opcao;
+        do
+        {
+            Console.WriteLine("1 - Inserir disciplina");
+            Console.WriteLine("2 - Exibir todas as disciplinas");
+            Console.WriteLine("3 - Pesquisar disciplina (sigla)");
+            Console.WriteLine("4 - Atualizar disciplina");
+            Console.WriteLine("5 - Excluir disciplina");
+            Console.WriteLine("0 - Voltar ao menu anterior\n");
+            Console.Write("Opção: ");
+            opcao = Console.ReadLine() ?? "";
+
+            if (opcao == "1")
+            {
+                repositorioDisciplina.CadastrarDisciplina(repositorioDisciplina);
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "2")
+            {
+                repositorioDisciplina.BuscarTodasDisciplinas();
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "3")
+            {
+                string sigla = repositorioDisciplina.LerCampo("Sigla da disciplina a pesquisar: ");
+                repositorioDisciplina.PesquisarDisciplina(sigla);
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "4")
+            {
+                repositorioDisciplina.EditarDisciplina(repositorioDisciplina);
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao == "5")
+            {
+                repositorioDisciplina.ExcluirDisciplina();
+                Console.ReadKey();
+                Console.Clear();
+            }
+            else if (opcao != "0")
+            {
+                Console.WriteLine("\nOpção inválida.");
+                Console.ReadKey();
+                Console.Clear();
+            }
+        }
+        while (opcao != "0");
         Console.Clear();
     }
-    if(opcao == "3")
-    {
-        long ra = long.Parse(repositorio.LerCampo("RA do aluno a pesquisar: "));
-        repositorio.PesquisarAluno(ra);
-        Console.ReadKey();
-        Console.Clear();
-    }
-    if (opcao == "4")
-    {
-        repositorio.EditarAluno(repositorio);
-        Console.ReadKey();
-        Console.Clear();
-    }
-    if (opcao == "5")
-    {
-        repositorio.ExcluirAluno();
-        Console.ReadKey();
-        Console.Clear();
-    }
-    else if (opcao != "0")
+    else if (modulo != "0")
     {
         Console.WriteLine("\nOpção inválida.");
         Console.ReadKey();
         Console.Clear();
     }
 }
-while (opcao != "0");
+while (modulo != "0");
