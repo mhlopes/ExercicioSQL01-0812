@@ -33,6 +33,12 @@ public class DisciplinaRepository
 
     public bool InserirDisciplina(Disciplina disciplina)
     {
+        if (disciplina.carga_horaria <= 0)
+        {
+            Console.WriteLine("A carga horária precisa ser maior que zero.");
+            return false;
+        }
+
         try
         {
             Connection.Open();
@@ -163,6 +169,12 @@ public class DisciplinaRepository
 
     public bool AtualizarDisciplina(Disciplina disciplina)
     {
+        if (disciplina.carga_horaria <= 0)
+        {
+            Console.WriteLine("A carga horária precisa ser maior que zero.");
+            return false;
+        }
+
         try
         {
             Connection.Open();

@@ -55,8 +55,21 @@ CREATE TABLE disciplina (
     ementa VARCHAR(500) NULL,
     carga_horaria INT NOT NULL,
 
-    CONSTRAINT pk_disciplina PRIMARY KEY (sigla)
+    CONSTRAINT pk_disciplina PRIMARY KEY (sigla),
+    CONSTRAINT ck_disciplina_carga_horaria CHECK (carga_horaria > 0)
 );
+GO
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.check_constraints
+    WHERE name = 'ck_disciplina_carga_horaria'
+      AND parent_object_id = OBJECT_ID('disciplina')
+)
+BEGIN
+    ALTER TABLE disciplina WITH CHECK
+        ADD CONSTRAINT ck_disciplina_carga_horaria CHECK (carga_horaria > 0);
+END;
 GO
 
 
@@ -261,6 +274,19 @@ BEGIN
     IF TRIGGER_NESTLEVEL() > 1
         RETURN;
 
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        INNER JOIN disciplina d
+            ON i.sigla_disciplina = d.sigla
+        WHERE i.faltas < 0
+           OR i.faltas > d.carga_horaria
+           OR d.carga_horaria <= 0
+    )
+    BEGIN
+        ;THROW 50003, 'As faltas devem estar entre zero e a carga horaria da disciplina.', 1;
+    END;
+
     -- Calcula a situação de cada disciplina
     UPDATE dm
     SET situacao =
@@ -328,6 +354,30 @@ END;
 GO
 
 
+CREATE OR ALTER TRIGGER TR_ValidarCargaHorariaDisciplina
+ON disciplina
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT UPDATE(carga_horaria)
+        RETURN;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        INNER JOIN disciplina_matricula dm
+            ON dm.sigla_disciplina = i.sigla
+        WHERE dm.faltas > i.carga_horaria
+    )
+    BEGIN
+        ;THROW 50004, 'A carga horaria nao pode ser menor que faltas ja registradas.', 1;
+    END;
+END;
+GO
+
+
 CREATE OR ALTER TRIGGER TR_GerarLogInsert
 ON aluno
 AFTER INSERT
@@ -382,3 +432,4 @@ BEGIN
     VALUES (@ra, @nome, @cpf);
 END;
 GO
+
